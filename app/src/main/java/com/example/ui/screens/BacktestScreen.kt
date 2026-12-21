@@ -90,7 +90,7 @@ fun BacktestScreen(
     ) {
         item {
             TerminalCard {
-                SectionHeader("Causal Backtesting Engine", "Zero look-ahead · Indian fees & slippage included")
+                SectionHeader("Causal Backtesting Engine", "Tests how a strategy performed on past candles (Indian fees included)")
                 Spacer(Modifier.height(10.dp))
 
                 Text("Instrument", style = MaterialTheme.typography.labelLarge, color = ApexTextSecondary)
@@ -215,12 +215,12 @@ fun BacktestScreen(
                             PriceFormatter.signedPct(result.benchmarkReturnPct),
                             valueColor = if (result.benchmarkReturnPct >= 0) ApexBull else ApexBear
                         )
-                        MetricCell("Max DD", "-${PriceFormatter.pct(result.maxDrawdownPct)}", valueColor = ApexBear)
+                        MetricCell("Max Drop", "-${PriceFormatter.pct(result.maxDrawdownPct)}", valueColor = ApexBear)
                         MetricCell("Win Rate", PriceFormatter.pct(result.winRatePct))
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        MetricCell("Sharpe", PriceFormatter.num(result.sharpeRatio))
+                        MetricCell("Risk Adj.", PriceFormatter.num(result.sharpeRatio))
                         MetricCell("Sortino", PriceFormatter.num(result.sortinoRatio))
                         MetricCell("Profit Factor", PriceFormatter.num(result.profitFactor))
                         MetricCell("Trades", result.tradeCount.toString())
@@ -232,7 +232,13 @@ fun BacktestScreen(
                         MetricCell("Avg Hold", "${PriceFormatter.num(result.avgHoldingBars, 1)} bars")
                         MetricCell("Annualized", PriceFormatter.signedPct(result.annualizedReturnPct))
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Max Drop = worst peak-to-low dip. Profit Factor > 1.0 = wins outweighed losses.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ApexTextMuted
+                    )
+                    Spacer(Modifier.height(10.dp))
                     EquityCurveChart(points = result.equityCurve, showBenchmark = true)
                 }
             }

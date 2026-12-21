@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CandlestickChart
 import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Science
@@ -78,6 +79,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.core.MarketTime
 import com.example.core.configureAppCheck
 import com.example.ui.ApexViewModel
+import com.example.ui.components.BeginnerGuideSheet
 import com.example.ui.components.ConnectionStatusBadge
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.MarketCopilotSheet
@@ -165,6 +167,7 @@ fun ApexTraderApp(vm: ApexViewModel = viewModel()) {
     var showingStockDetail by remember { mutableStateOf(false) }
     var preselectedTradeSymbol by remember { mutableStateOf<String?>(null) }
     var showCopilotSheet by remember { mutableStateOf(false) }
+    var showGuideSheet by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(uiState.statusBanner) {
@@ -271,6 +274,16 @@ fun ApexTraderApp(vm: ApexViewModel = viewModel()) {
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             ConnectionStatusBadge(uiState.connectionState, uiState.activeMode)
+                            IconButton(
+                                onClick = { showGuideSheet = true },
+                                modifier = Modifier.testTag("top_guide_button")
+                            ) {
+                                Icon(
+                                    Icons.Outlined.HelpOutline,
+                                    contentDescription = "Beginner Guide",
+                                    tint = ApexBlue
+                                )
+                            }
                             IconButton(
                                 onClick = { vm.refreshAll(advanceDemoTick = true) },
                                 modifier = Modifier.testTag("top_refresh_button")
@@ -388,6 +401,7 @@ fun ApexTraderApp(vm: ApexViewModel = viewModel()) {
                                 onSwitchMode = vm::switchDataMode,
                                 onRetryRefresh = { vm.refreshAll(false) },
                                 onAnalyzeWorldEvents = vm::analyzeWorldEvents,
+                                onOpenGuide = { showGuideSheet = true },
                                 onShowBanner = vm::showBanner,
                                 modifier = contentModifier
                             )
@@ -548,5 +562,9 @@ fun ApexTraderApp(vm: ApexViewModel = viewModel()) {
             onClear = vm::clearCopilotChat,
             onDismiss = { showCopilotSheet = false }
         )
+    }
+
+    if (showGuideSheet) {
+        BeginnerGuideSheet(onDismiss = { showGuideSheet = false })
     }
 }

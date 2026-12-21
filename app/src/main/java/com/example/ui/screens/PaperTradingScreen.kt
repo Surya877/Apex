@@ -195,7 +195,7 @@ fun PaperTradingScreen(
         // Order Ticket
         item {
             TerminalCard {
-                SectionHeader("Simulated Order Ticket", "NO REAL MONEY · Est. fee 12 bps + slip ${PriceFormatter.num(slippageBps, 0)} bps")
+                SectionHeader("Simulated Order Ticket", "Practice mode (no real money) · Fee 12 bps + slip ${PriceFormatter.num(slippageBps, 0)} bps")
                 Spacer(Modifier.height(8.dp))
 
                 // Symbol chips
@@ -247,8 +247,8 @@ fun PaperTradingScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = orderType == OrderType.MARKET, onClick = { orderType = OrderType.MARKET }, label = { Text("MARKET") })
-                    FilterChip(selected = orderType == OrderType.LIMIT, onClick = { orderType = OrderType.LIMIT }, label = { Text("LIMIT") })
+                    FilterChip(selected = orderType == OrderType.MARKET, onClick = { orderType = OrderType.MARKET }, label = { Text("MARKET (Instant)") })
+                    FilterChip(selected = orderType == OrderType.LIMIT, onClick = { orderType = OrderType.LIMIT }, label = { Text("LIMIT (At my price)") })
                 }
                 Spacer(Modifier.height(6.dp))
 
@@ -307,6 +307,12 @@ fun PaperTradingScreen(
                             modifier = Modifier.weight(1f)
                         )
                     }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Stop Loss auto-sells to limit loss. Target auto-sells to lock in profit.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ApexTextMuted
+                    )
                     Spacer(Modifier.height(8.dp))
                 }
 
@@ -371,7 +377,7 @@ fun PaperTradingScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Est. Notional", style = MaterialTheme.typography.bodySmall, color = ApexTextMuted)
+                    Text("Total Order Cost", style = MaterialTheme.typography.bodySmall, color = ApexTextMuted)
                     Text(PriceFormatter.inr(estGross), fontFamily = JetBrainsMonoFamily, fontSize = 12.sp, color = ApexTextPrimary)
                 }
                 Spacer(Modifier.height(10.dp))

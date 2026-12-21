@@ -131,12 +131,18 @@ fun SignalsScreen(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
+                Text(
+                    "BUY = Up setup · SELL = Down setup · HOLD = Keep · NO TRADE = Wait safely",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ApexTextMuted
+                )
+                Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Min Calibrated Prob", style = MaterialTheme.typography.bodySmall, color = ApexTextSecondary)
+                    Text("Minimum AI Confidence", style = MaterialTheme.typography.bodySmall, color = ApexTextSecondary)
                     Text(
                         "${minConfPct.toInt()}%",
                         fontFamily = JetBrainsMonoFamily,
@@ -245,7 +251,7 @@ private fun SignalDetailCard(sig: SignalEntity, onClick: () -> Unit) {
                 color = ApexTextSecondary
             )
             Text(
-                text = "Cal.Prob ${PriceFormatter.pct(sig.confidence * 100)} · Agree ${PriceFormatter.pct(sig.modelAgreement * 100)} · R:R ${PriceFormatter.num(sig.riskRewardRatio)}",
+                text = "Confidence ${PriceFormatter.pct(sig.confidence * 100)} · Agree ${PriceFormatter.pct(sig.modelAgreement * 100)} · R:R ${PriceFormatter.num(sig.riskRewardRatio)}",
                 fontFamily = JetBrainsMonoFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 10.sp,

@@ -64,6 +64,8 @@ import com.example.ui.components.SectionHeader
 import com.example.ui.components.SignalBadge
 import com.example.ui.components.StatusPill
 import com.example.ui.components.TerminalCard
+import com.example.ui.components.buildPlainEnglishSummary
+import com.example.ui.components.sentimentColor
 import com.example.ui.theme.ApexAmber
 import com.example.ui.theme.ApexBear
 import com.example.ui.theme.ApexBlue
@@ -233,6 +235,56 @@ fun StockAnalysisScreen(
                 }
             }
 
+            // Plain-English Summary Card (Beginner-Friendly)
+            item {
+                val summaryBullets = remember(ind, pred.referencePrice) {
+                    buildPlainEnglishSummary(ind, pred.referencePrice)
+                }
+                TerminalCard(
+                    borderColor = ApexBlue.copy(alpha = 0.35f),
+                    modifier = Modifier.fillMaxWidth().testTag("plain_english_summary_card")
+                ) {
+                    SectionHeader(
+                        "Plain-English Summary",
+                        "What the chart & indicators mean right now"
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    summaryBullets.forEachIndexed { idx, bullet ->
+                        val pillColor = sentimentColor(bullet.sentiment)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Column(modifier = Modifier.width(86.dp)) {
+                                Text(
+                                    bullet.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = ApexTextMuted
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                StatusPill(
+                                    bullet.status,
+                                    pillColor,
+                                    pillColor.copy(alpha = 0.14f)
+                                )
+                            }
+                            Text(
+                                bullet.detail,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ApexTextPrimary,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        if (idx < summaryBullets.lastIndex) {
+                            Spacer(Modifier.height(2.dp))
+                        }
+                    }
+                }
+            }
+
             // Prediction Horizon + Ensemble Forecast
             item {
                 TerminalCard {
@@ -257,9 +309,9 @@ fun StockAnalysisScreen(
                     Spacer(Modifier.height(10.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         MetricCell("Direction", pred.predictedClass.shortLabel, valueColor = if (pred.predictedClass.isBullish) ApexBull else if (pred.predictedClass.isBearish) ApexBear else ApexTextPrimary)
-                        MetricCell("Cal. Prob", PriceFormatter.pct(pred.calibratedConfidence * 100), valueColor = ApexBlue)
-                        MetricCell("Agreement", PriceFormatter.pct(pred.modelAgreement * 100))
-                        MetricCell("Exp. Return", PriceFormatter.signedPct(pred.expectedReturnPct), valueColor = if (pred.expectedReturnPct >= 0) ApexBull else ApexBear)
+                        MetricCell("AI Confidence", PriceFormatter.pct(pred.calibratedConfidence * 100), valueColor = ApexBlue)
+                        MetricCell("Model Agree", PriceFormatter.pct(pred.modelAgreement * 100))
+                        MetricCell("Est. Move", PriceFormatter.signedPct(pred.expectedReturnPct), valueColor = if (pred.expectedReturnPct >= 0) ApexBull else ApexBear)
                     }
                     Spacer(Modifier.height(12.dp))
                     ProbabilityDistributionBars(pred.probabilities)
@@ -305,20 +357,20 @@ fun StockAnalysisScreen(
             // Complete Technical Indicator Matrix
             item {
                 TerminalCard {
-                    SectionHeader("Technical Analysis Engine", "Trend · Momentum · Volatility · Volume")
+                    SectionHeader("Technical Analysis Engine", "Key numbers with quick plain hints")
                     Spacer(Modifier.height(10.dp))
-                    IndicatorRow("SMA 20 / 50", "${PriceFormatter.num(ind.sma20, 1)} / ${PriceFormatter.num(ind.sma50, 1)}")
-                    IndicatorRow("SMA 100 / 200", "${PriceFormatter.num(ind.sma100, 1)} / ${PriceFormatter.num(ind.sma200, 1)}")
-                    IndicatorRow("EMA 9 / 21 / 50", "${PriceFormatter.num(ind.ema9, 1)} / ${PriceFormatter.num(ind.ema21, 1)} / ${PriceFormatter.num(ind.ema50, 1)}")
-                    IndicatorRow("RSI (14)", PriceFormatter.num(ind.rsi14, 1), if (ind.rsi14 > 70) ApexBear else if (ind.rsi14 < 30) ApexBull else ApexTextPrimary)
-                    IndicatorRow("MACD / Signal / Hist", "${PriceFormatter.num(ind.macdLine, 2)} / ${PriceFormatter.num(ind.macdSignal, 2)} / ${PriceFormatter.num(ind.macdHist, 2)}")
-                    IndicatorRow("Stoch RSI %K / %D", "${PriceFormatter.num(ind.stochRsiK, 1)} / ${PriceFormatter.num(ind.stochRsiD, 1)}")
-                    IndicatorRow("ROC (10)", PriceFormatter.signedPct(ind.roc10))
-                    IndicatorRow("BB Upper / Mid / Low", "${PriceFormatter.num(ind.bbUpper, 1)} / ${PriceFormatter.num(ind.bbMiddle, 1)} / ${PriceFormatter.num(ind.bbLower, 1)}")
-                    IndicatorRow("ATR (14) / HV (20)", "${PriceFormatter.num(ind.atr14, 2)} / ${PriceFormatter.pct(ind.historicalVol20 * 100)}")
-                    IndicatorRow("VWAP / RVOL", "${PriceFormatter.num(ind.vwap, 1)} / ${PriceFormatter.num(ind.relativeVolume, 2)}x")
-                    IndicatorRow("Support / Resistance", "${PriceFormatter.num(ind.supportLevel, 1)} / ${PriceFormatter.num(ind.resistanceLevel, 1)}")
-                    IndicatorRow("Trend Strength (ADX)", PriceFormatter.num(ind.trendStrength, 1))
+                    IndicatorRow("SMA 20 / 50", "${PriceFormatter.num(ind.sma20, 1)} / ${PriceFormatter.num(ind.sma50, 1)}", hint = "Simple moving averages")
+                    IndicatorRow("SMA 100 / 200", "${PriceFormatter.num(ind.sma100, 1)} / ${PriceFormatter.num(ind.sma200, 1)}", hint = "Long-term trend lines")
+                    IndicatorRow("EMA 9 / 21 / 50", "${PriceFormatter.num(ind.ema9, 1)} / ${PriceFormatter.num(ind.ema21, 1)} / ${PriceFormatter.num(ind.ema50, 1)}", hint = "Fast trend averages")
+                    IndicatorRow("RSI (14)", PriceFormatter.num(ind.rsi14, 1), if (ind.rsi14 > 70) ApexBear else if (ind.rsi14 < 30) ApexBull else ApexTextPrimary, hint = "<30 oversold · >70 overbought")
+                    IndicatorRow("MACD / Signal / Hist", "${PriceFormatter.num(ind.macdLine, 2)} / ${PriceFormatter.num(ind.macdSignal, 2)} / ${PriceFormatter.num(ind.macdHist, 2)}", hint = "Positive histogram = rising momentum")
+                    IndicatorRow("Stoch RSI %K / %D", "${PriceFormatter.num(ind.stochRsiK, 1)} / ${PriceFormatter.num(ind.stochRsiD, 1)}", hint = "Fast momentum oscillator")
+                    IndicatorRow("ROC (10)", PriceFormatter.signedPct(ind.roc10), hint = "10-bar price change")
+                    IndicatorRow("BB Upper / Mid / Low", "${PriceFormatter.num(ind.bbUpper, 1)} / ${PriceFormatter.num(ind.bbMiddle, 1)} / ${PriceFormatter.num(ind.bbLower, 1)}", hint = "Normal price range bands")
+                    IndicatorRow("ATR (14) / HV (20)", "${PriceFormatter.num(ind.atr14, 2)} / ${PriceFormatter.pct(ind.historicalVol20 * 100)}", hint = "Typical swing per bar")
+                    IndicatorRow("VWAP / RVOL", "${PriceFormatter.num(ind.vwap, 1)} / ${PriceFormatter.num(ind.relativeVolume, 2)}x", hint = "Avg traded price · volume vs normal")
+                    IndicatorRow("Support / Resistance", "${PriceFormatter.num(ind.supportLevel, 1)} / ${PriceFormatter.num(ind.resistanceLevel, 1)}", hint = "Likely bounce / ceiling zones")
+                    IndicatorRow("Trend Strength (ADX)", PriceFormatter.num(ind.trendStrength, 1), hint = ">25 strong trend · <20 sideways")
                     IndicatorRow("Breakout", ind.breakoutSignal, ApexBlue)
                     IndicatorRow("Patterns", ind.candlePatterns.joinToString(", "))
                 }
@@ -390,14 +442,25 @@ fun StockAnalysisScreen(
 }
 
 @Composable
-private fun IndicatorRow(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color = ApexTextPrimary) {
+private fun IndicatorRow(
+    label: String,
+    value: String,
+    valueColor: androidx.compose.ui.graphics.Color = ApexTextPrimary,
+    hint: String? = null
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = ApexTextMuted)
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(label, style = MaterialTheme.typography.bodySmall, color = ApexTextMuted)
+            if (!hint.isNullOrBlank()) {
+                Text(hint, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = ApexTextMuted.copy(alpha = 0.72f))
+            }
+        }
         Text(
             value,
             fontFamily = JetBrainsMonoFamily,

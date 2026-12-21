@@ -118,11 +118,13 @@ fun OverviewScreen(
     onSwitchMode: (DataSourceMode) -> Unit,
     onRetryRefresh: () -> Unit,
     onAnalyzeWorldEvents: () -> Unit,
+    onOpenGuide: () -> Unit,
     onShowBanner: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     var showMacroHistory by remember { mutableStateOf(false) }
+    var showBeginnerCard by remember { mutableStateOf(true) }
 
     val exportBriefingsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv")
@@ -202,6 +204,42 @@ fun OverviewScreen(
             }
         }
 
+        // Friendly dismissible Quick Start card for beginners
+        if (showBeginnerCard) {
+            item {
+                TerminalCard(borderColor = ApexBlue.copy(alpha = 0.4f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "New to trading? Start in 3 easy steps",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = ApexBlue
+                        )
+                        TextButton(onClick = { showBeginnerCard = false }) {
+                            Text("Hide", color = ApexTextMuted, fontSize = 11.sp)
+                        }
+                    }
+                    Text(
+                        "1. Check today's global news below  •  2. Tap any stock for a plain-English summary  •  3. Practice safely with ₹10L virtual cash (no real money).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ApexTextSecondary
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onOpenGuide, modifier = Modifier.testTag("overview_open_guide_button")) {
+                            Text("Open Simple Guide", color = ApexBlue, fontWeight = FontWeight.SemiBold)
+                        }
+                        TextButton(onClick = onOpenPaper) {
+                            Text("Try Practice Trade", color = ApexBull, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
+        }
+
         // Indices horizontal carousel (NIFTY 50, BANK NIFTY, NIFTY IT)
         item {
             if (uiState.indices.isEmpty() && uiState.isLoading) {
@@ -257,11 +295,11 @@ fun OverviewScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "PAPER PORTFOLIO EQUITY",
+                            "PRACTICE PORTFOLIO (NO REAL MONEY)",
                             style = MaterialTheme.typography.labelSmall,
                             color = ApexBlue
                         )
-                        StatusPill("SIMULATED", ApexCyan, Color(0x1F00D4FF))
+                        StatusPill("VIRTUAL CASH", ApexCyan, Color(0x1F00D4FF))
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -310,7 +348,7 @@ fun OverviewScreen(
             val b = uiState.marketBreadth
             val total = (b.advancing + b.declining + b.unchanged).coerceAtLeast(1)
             TerminalCard {
-                SectionHeader("NSE Tracked Breadth", "${uiState.equities.size} liquid equities")
+                SectionHeader("Market Health (Breadth)", "Rising (green) vs falling (red) tracked stocks")
                 Spacer(Modifier.height(10.dp))
                 Row(
                     modifier = Modifier
@@ -590,9 +628,18 @@ private fun GlobalMacroStrip(quotes: List<MacroIndicatorQuote>) {
                 val rawPos = m.changePct >= 0.0
                 val isGood = if (m.invertRiskColor) !rawPos else rawPos
                 val accent = if (isGood) ApexBull else ApexBear
+                val plainHint = when (m.key) {
+                    "USDINR" -> if (rawPos) "Weaker ₹ hurts" else "Stronger ₹ helps"
+                    "BRENT" -> if (rawPos) "Higher oil hurts" else "Lower oil helps"
+                    "INDIAVIX" -> if (rawPos) "Fear rising" else "Market calmer"
+                    "GOLD" -> "Safe-haven metal"
+                    "SPX" -> "US market mood"
+                    "IXIC" -> "US tech mood"
+                    else -> "Global driver"
+                }
                 TerminalCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    modifier = Modifier.width(126.dp).testTag("macro_tile_${m.key}")
+                    modifier = Modifier.width(134.dp).testTag("macro_tile_${m.key}")
                 ) {
                     Text(
                         text = m.label,
@@ -614,6 +661,13 @@ private fun GlobalMacroStrip(quotes: List<MacroIndicatorQuote>) {
                         fontFamily = JetBrainsMonoFamily,
                         fontSize = 11.sp,
                         color = accent
+                    )
+                    Text(
+                        text = plainHint,
+                        fontSize = 9.sp,
+                        color = ApexTextMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -898,6 +952,11 @@ private fun MacroWorldSuccessContent(
         "RISK_OFF" -> ApexBear
         else -> ApexAmber
     }
+    val biasLabel = when (analysis.globalBias) {
+        "RISK_ON" -> "POSITIVE MOOD"
+        "RISK_OFF" -> "CAUTIOUS MOOD"
+        else -> "MIXED MOOD"
+    }
     val tiltColor = when (analysis.niftyShortTermTilt) {
         "BULLISH" -> ApexBull
         "BEARISH" -> ApexBear
@@ -912,9 +971,9 @@ private fun MacroWorldSuccessContent(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StatusPill(analysis.globalBias.replace('_', ' '), biasColor, biasColor.copy(alpha = 0.14f))
+        StatusPill(biasLabel, biasColor, biasColor.copy(alpha = 0.14f))
         StatusPill("NIFTY: ${analysis.niftyShortTermTilt}", tiltColor, tiltColor.copy(alpha = 0.14f))
-        StatusPill("SCORE $scoreText", ApexBlue, ApexBlueSoft)
+        StatusPill("IMPACT $scoreText/100", ApexBlue, ApexBlueSoft)
     }
 
     if (headlinesError != null) {

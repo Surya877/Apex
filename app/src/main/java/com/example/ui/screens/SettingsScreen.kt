@@ -122,6 +122,12 @@ fun SettingsScreen(
         item {
             TerminalCard {
                 SectionHeader("Market Data Provider", "Explicit mode — never silently substitutes synthetic data")
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Yahoo 1m = free (slight delay) · Upstox = real-time (needs token) · Demo = practice numbers",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ApexTextMuted
+                )
                 Spacer(Modifier.height(8.dp))
                 DataSourceMode.entries.forEach { mode ->
                     Row(
@@ -170,8 +176,8 @@ fun SettingsScreen(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                SettingSlider("Min Calibrated Prob", "${confSlider.toInt()}%", confSlider, 25f..80f) { confSlider = it }
-                SettingSlider("Min Net R:R Ratio", PriceFormatter.num(rrSlider.toDouble(), 1), rrSlider, 1.0f..3.5f) { rrSlider = it }
+                SettingSlider("Min AI Confidence", "${confSlider.toInt()}%", confSlider, 25f..80f) { confSlider = it }
+                SettingSlider("Min Reward vs Risk", PriceFormatter.num(rrSlider.toDouble(), 1), rrSlider, 1.0f..3.5f) { rrSlider = it }
                 Button(
                     onClick = { onSaveThresholds(confSlider / 100.0, rrSlider.toDouble()) },
                     colors = ButtonDefaults.buttonColors(containerColor = ApexBlue),
@@ -196,7 +202,7 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(6.dp))
                 SettingSlider("Max Risk / Trade", "${PriceFormatter.num(riskPctSlider.toDouble(), 1)}%", riskPctSlider, 0.5f..8.0f) { riskPctSlider = it }
-                SettingSlider("Simulated Slippage", "${slipSlider.toInt()} bps", slipSlider, 0f..30f) { slipSlider = it }
+                SettingSlider("Price Slip Buffer (bps)", "${slipSlider.toInt()} bps", slipSlider, 0f..30f) { slipSlider = it }
                 Button(
                     onClick = {
                         onSaveRisk(

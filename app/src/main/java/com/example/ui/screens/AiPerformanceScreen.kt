@@ -137,7 +137,7 @@ fun AiPerformanceScreen(
                 TerminalCard {
                     SectionHeader(
                         "Out-of-Sample Model Comparison",
-                        "${SymbolRegistry.shortSymbol(eval.symbol)} · Train ${eval.trainSamples} / Val ${eval.validationSamples} / Test ${eval.testSamples} (purge ${eval.purgeGapBars} bars)"
+                        "${SymbolRegistry.shortSymbol(eval.symbol)} · Tested on unseen past days · lower Brier & LogL = better"
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(modifier = Modifier.fillMaxWidth()) {
@@ -213,7 +213,7 @@ fun AiPerformanceScreen(
             if (ensembleMetrics != null) {
                 item {
                     TerminalCard {
-                        SectionHeader("5×5 Confusion Matrix (Test Set)", "Chronological out-of-sample predictions")
+                        SectionHeader("5×5 Confusion Matrix (Test Set)", "Bright diagonal = AI guessed direction correctly")
                         Spacer(Modifier.height(8.dp))
                         ConfusionMatrixGrid(ensembleMetrics.confusionMatrix)
                     }
@@ -223,7 +223,7 @@ fun AiPerformanceScreen(
             // Calibration Reliability
             item {
                 TerminalCard {
-                    SectionHeader("Probability Calibration", "Temperature-scaled on validation split")
+                    SectionHeader("Probability Calibration", "Bars close to target = AI confidence matches reality")
                     Spacer(Modifier.height(8.dp))
                     CalibrationChart(eval.calibrationBuckets)
                 }
